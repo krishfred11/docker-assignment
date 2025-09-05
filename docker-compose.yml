@@ -1,0 +1,35 @@
+version: "3"
+
+#  I know this was not best approach I tried few things
+services:
+  redis:
+    image: redis:alpine3.22
+    env_file:
+      - ./.env
+    ports:
+      - "${REDIS_PORT:-6890}:6379"
+    restart: on-failure:3
+    volumes:
+      - potato-store:/data
+    networks:
+      - potato-lan
+
+  node-app:
+    build: ./
+    env_file:
+      - ./.env
+    networks:
+      - potato-lan
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+    restart: on-failure:3
+    ports:
+      - "5050:${PORT:-7000}"
+
+volumes:
+  potato-store:
+
+networks:
+  potato-lan:
